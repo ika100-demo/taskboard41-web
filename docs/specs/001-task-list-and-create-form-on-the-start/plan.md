@@ -10,6 +10,7 @@ tasks:
     covers: [AC-001.3]
     parallel_safe: true
     depends_on: []
+    done: true
   - id: t2
     title: Server-side taskboard41-api client with timeout and logging
     files: [lib/tasks/api.ts, tests/tasks/api.test.ts, docs/env-vars.md, app/api/ready/route.ts]
