@@ -3,16 +3,13 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { createElement } from "react";
 import { vi } from "vitest";
 
+import { createTaskAction } from "@/app/actions";
 import { TaskForm } from "@/app/_components/task-form";
 import type { ContractAdapter } from "@/lib/contract/engine";
-import { createTask } from "@/lib/tasks/api";
-import { formStateFor, type CreateFormState } from "@/lib/tasks/form-state";
-import { parseTaskForm, toNewTask, validateTaskInput } from "@/lib/tasks/validation";
+import { validateTaskInput } from "@/lib/tasks/validation";
 
-async function action(prev: CreateFormState, fd: FormData): Promise<CreateFormState> {
-  const values = parseTaskForm(fd);
-  return formStateFor(await createTask(toNewTask(values)), values, prev);
-}
+// revalidatePath needs a Next.js request context, which a unit test does not have.
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
 function textOf(selector: string): string {
   return document.querySelector(selector)?.textContent?.trim() ?? "";
@@ -32,7 +29,7 @@ export const adapter: ContractAdapter = {
     );
     vi.stubGlobal("fetch", fetchMock);
     try {
-      const view = render(createElement(TaskForm, { action }));
+      const view = render(createElement(TaskForm, { action: createTaskAction }));
       fireEvent.change(screen.getByLabelText("Title"), { target: { value: "a valid title" } });
       fireEvent.click(screen.getByRole("button", { name: "Add task" }));
       await waitFor(() => {
@@ -42,7 +39,7 @@ export const adapter: ContractAdapter = {
       const title = textOf("#title-error");
       const form = textOf("#form-message");
       view.unmount();
-      return { fields: title ? { title } : {}, form: form || undefined };
+      return { fields: title ? { title } : ({} as Record<string, string>), form: form || undefined };
     } finally {
       vi.unstubAllEnvs();
       vi.unstubAllGlobals();
