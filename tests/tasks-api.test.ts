@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createTask, listTasks } from "@/lib/tasks/api";
+import { API_TIMEOUT_MS, createTask, listTasks } from "@/lib/tasks/api";
 
 const API = "http://api.test";
 
@@ -79,6 +79,15 @@ describe("listTasks", () => {
     expect(await listTasks({ timeoutMs: 30 })).toEqual({ ok: false });
   });
 
+  it("AC-001.5 waits 6 seconds for the API by default", async () => {
+    const timeoutSpy = vi.spyOn(AbortSignal, "timeout");
+    vi.stubGlobal("fetch", vi.fn(async () => json(200, [])));
+    await listTasks();
+    expect(API_TIMEOUT_MS).toBe(6000);
+    expect(timeoutSpy).toHaveBeenCalledWith(6000);
+    timeoutSpy.mockRestore();
+  });
+
   it("AC-001.5 reports not ok when TASKBOARD41_API_URL is unset", async () => {
     vi.stubEnv("TASKBOARD41_API_URL", "");
     const fetchMock = vi.fn(async () => json(200, []));
@@ -139,6 +148,14 @@ describe("createTask", () => {
       throw new TypeError("fetch failed");
     }));
     expect(await createTask(input)).toEqual({ kind: "unavailable" });
+  });
+
+  it("AC-001.6 waits 6 seconds for the API by default", async () => {
+    const timeoutSpy = vi.spyOn(AbortSignal, "timeout");
+    vi.stubGlobal("fetch", vi.fn(async () => json(201, { id: "x", title: "t", due_date: null })));
+    await createTask(input);
+    expect(timeoutSpy).toHaveBeenCalledWith(6000);
+    timeoutSpy.mockRestore();
   });
 
   it("AC-001.6 maps no answer within the timeout to unavailable, without resending", async () => {
