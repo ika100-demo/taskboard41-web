@@ -17,18 +17,21 @@ tasks:
     covers: [AC-001.1, AC-001.2, AC-001.4, AC-001.5, AC-001.6, AC-001.7]
     parallel_safe: true
     depends_on: [t1]
+    done: true
   - id: t3
     title: Task list component and page styles
     files: [app/_components/task-list.tsx, app/globals.css, tests/task-list.test.tsx]
     covers: [AC-001.1, AC-001.5]
     parallel_safe: true
     depends_on: [t1]
+    done: true
   - id: t4
     title: Create form state mapping and TaskForm client component
     files: [lib/tasks/form-state.ts, app/_components/task-form.tsx, app/_components/icons.tsx, tests/tasks/form-state.test.ts, tests/task-form.test.tsx]
     covers: [AC-001.2, AC-001.3, AC-001.4, AC-001.6]
     parallel_safe: true
     depends_on: [t1]
+    done: true
   - id: t5
     title: createTaskAction server action and contract adapter wiring
     files: [app/actions.ts, tests/actions.test.ts, tests/contract/adapter.ts]
