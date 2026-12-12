@@ -50,7 +50,7 @@ describe("TaskForm behaviour", () => {
     type("t");
     submit();
     await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Task added."));
-    expect(screen.getByLabelText("Title")).toHaveFocus();
+    await waitFor(() => expect(screen.getByLabelText("Title")).toHaveFocus());
     unmount();
 
     render(<TaskForm action={actionReturning({ kind: "unavailable" })} />);
