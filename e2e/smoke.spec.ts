@@ -12,7 +12,7 @@ test("the root page loads at the base URL @smoke", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "Tasks" })).toBeVisible();
   await expect(
     page
-      .getByRole("list")
+      .getByRole("list", { name: "All tasks" })
       .or(page.getByText("No tasks yet"))
       .or(page.getByText("Tasks could not be loaded. Please try again.")),
   ).toBeVisible();
